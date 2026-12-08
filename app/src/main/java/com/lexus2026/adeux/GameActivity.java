@@ -16,7 +16,7 @@ public class GameActivity extends AndroidApplication {
         cfg.useCompass = false;
         cfg.useGyroscope = false;
         Adeus juego = new Adeus(getIntent().getBooleanExtra("visitante", false));
-        juego.depurarAlInicio = getIntent().getBooleanExtra("depurar", false);
+        juego.depurarHab = getSharedPreferences("adeus_depur", MODE_PRIVATE).getBoolean("depurar", false);
         initialize(juego, cfg);
     }
 }

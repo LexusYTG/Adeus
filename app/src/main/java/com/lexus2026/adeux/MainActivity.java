@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
         gb.setStroke((int) (1.5f * d), GRIS);
         gb.setShape(GradientDrawable.OVAL);
         bicho.setBackground(gb);
-        bicho.setOnClickListener(x -> startActivity(new Intent(this, GameActivity.class).putExtra("depurar", true)));
+        bicho.setAlpha(getSharedPreferences("adeus_depur", MODE_PRIVATE).getBoolean("depurar", false) ? 1f : 0.35f); bicho.setOnClickListener(x -> { android.content.SharedPreferences sp = getSharedPreferences("adeus_depur", MODE_PRIVATE); boolean on = !sp.getBoolean("depurar", false); sp.edit().putBoolean("depurar", on).apply(); bicho.setAlpha(on ? 1f : 0.35f); android.widget.Toast.makeText(this, on ? "Depuración: ON" : "Depuración: OFF", android.widget.Toast.LENGTH_SHORT).show(); });
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams((int) (52 * d), (int) (52 * d), Gravity.TOP | Gravity.END);
         bp.rightMargin = (int) (20 * d);
         bp.topMargin = (int) (20 * d);

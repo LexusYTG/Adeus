@@ -58,7 +58,7 @@ public class Adeus extends ApplicationAdapter {
 
     public Adeus() { this(false); }
     public Adeus(boolean visitante) { this.visitante = visitante; }
-    public boolean depurarAlInicio;
+    public boolean depurarAlInicio, depurarHab;
 
     Vista vista = Vista.COSMOS, vistaPrev = Vista.COSMOS;
     ModoVer modoVer = ModoVer.NORMAL;
@@ -222,7 +222,7 @@ public class Adeus extends ApplicationAdapter {
         pl = new Planeta(this);
         lab = new Lab(this);
         dep = new PanelDepur(this);
-        if (depurarAlInicio) dep.abrir();
+        // el panel arranca cerrado
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
         Gdx.input.setInputProcessor(input);
         if (visitante) { intro = new Intro(this); setBarra(0f); }
@@ -264,7 +264,7 @@ public class Adeus extends ApplicationAdapter {
     @Override public void render() {
         long tCuadro = Depur.cuadroIni();
         renderBase();
-        if (intro == null && dep != null) {
+        if (intro == null && dep != null && depurarHab) {
             long tPanel = System.nanoTime();
             dep.cLabels = labels.size(); dep.cHits = hits.size();
             labels.clear();
