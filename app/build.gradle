@@ -1,0 +1,99 @@
+plugins {
+    id "com.android.application"
+}
+
+def gdxVersion = "1.13.1"
+def gdxRepo = findProperty("gdxRepo") ?: "https://github.com/libgdx/libgdx.git"
+def modoNativas = findProperty("nativasModo") ?: "compilar"
+def gdxDir = findProperty("gdxDir") ? file(findProperty("gdxDir")) : new File(rootDir, "build-natives/libgdx")
+def jniDestino = file("src/main/jniLibs/arm64-v8a")
+
+configurations {
+    nativasMaven
+}
+
+android {
+    namespace "com.lexus2026.adeux"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.lexus2026.adeux"
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName "0.3"
+    }
+    buildTypes {
+        release {
+            if (findProperty("firmarDebug") != "false") signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    nativasMaven "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+}
+
+def ndkDir = {
+    def e = System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT")
+    if (e && new File(e).isDirectory()) return new File(e)
+    def sdk = android.sdkDirectory
+    def raiz = new File(sdk, "ndk")
+    def hijos = raiz.isDirectory() ? raiz.listFiles().findAll { it.isDirectory() }.sort { it.name } : []
+    if (hijos.isEmpty()) throw new GradleException("No se encontró el NDK: definí ANDROID_NDK_HOME o instalalo en " + raiz)
+    return hijos.last()
+}
+
+def libgdxCompilada = {
+    File r = null
+    if (gdxDir.isDirectory()) {
+        gdxDir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            if (r == null && f.name == "libgdx.so" && f.path.contains("arm64-v8a") && !f.path.contains("intermediates")) r = f
+        }
+    }
+    return r
+}
+
+tasks.register("clonarLibgdx", Exec) {
+    onlyIf { modoNativas == "compilar" && !new File(gdxDir, ".git").exists() && !new File(gdxDir, "gradlew").exists() }
+    doFirst { gdxDir.parentFile.mkdirs() }
+    commandLine "git", "clone", "--depth", "1", "--branch", gdxVersion, gdxRepo, gdxDir.absolutePath
+}
+
+tasks.register("compilarLibgdx", Exec) {
+    dependsOn "clonarLibgdx"
+    onlyIf { modoNativas == "compilar" && libgdxCompilada() == null }
+    doFirst {
+        workingDir gdxDir
+        environment "ANDROID_NDK_HOME", ndkDir().absolutePath
+        environment "ANDROID_HOME", android.sdkDirectory.absolutePath
+    }
+    commandLine "./gradlew", "--no-daemon", ":gdx:jnigenBuildAndroid"
+}
+
+tasks.register("nativasGdx") {
+    dependsOn "compilarLibgdx"
+    doLast {
+        if (modoNativas == "compilar") {
+            def so = libgdxCompilada()
+            if (so == null) throw new GradleException("libgdx se compiló pero no se encontró libgdx.so bajo " + gdxDir)
+            copy { from so; into jniDestino }
+        } else if (modoNativas == "maven") {
+            copy {
+                from zipTree(configurations.nativasMaven.singleFile)
+                include "libgdx.so"
+                into jniDestino
+            }
+        }
+        if (!new File(jniDestino, "libgdx.so").exists()) throw new GradleException("Falta " + jniDestino + "/libgdx.so")
+    }
+}
+
+tasks.named("preBuild") { dependsOn "nativasGdx" }

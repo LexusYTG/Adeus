@@ -1,0 +1,35 @@
+Categories:
+  - Games
+License: Unknown
+AuthorName: Lexus YTG
+SourceCode: https://github.com/CAMBIAR/adeus
+IssueTracker: https://github.com/CAMBIAR/adeus/issues
+
+AutoName: Adeus
+
+RepoType: git
+Repo: https://github.com/CAMBIAR/adeus.git
+
+Builds:
+  - versionName: '0.3'
+    versionCode: 3
+    commit: v0.3
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y ant
+    gradle:
+      - yes
+    srclibs:
+      - libgdx@1.13.1
+    rm:
+      - app/src/main/jniLibs
+    ndk: r27c
+    gradleprops:
+      - firmarDebug=false
+      - gdxDir=$$libgdx$$
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '0.3'
+CurrentVersionCode: 3
