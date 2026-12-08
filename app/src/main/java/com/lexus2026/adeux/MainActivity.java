@@ -192,7 +192,7 @@ public class MainActivity extends Activity {
             w.setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setDimAmount(0.8f);
             caja.setMinimumHeight(0);
-            caja.setLayoutParams(new ViewGroup.LayoutParams(ancho, alto));
+            caja.setLayoutParams(new FrameLayout.LayoutParams(ancho, alto));
         }
         dlg.show();
     }
