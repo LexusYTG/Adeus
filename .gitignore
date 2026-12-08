@@ -6,3 +6,5 @@ dist/
 local.properties
 *.iml
 .idea/
+*.so
+
