@@ -2,18 +2,18 @@ Categories:
   - Games
 License: GPL-3.0-only
 AuthorName: Lexus YTG
-SourceCode: https://github.com/CAMBIAR/adeus
-IssueTracker: https://github.com/CAMBIAR/adeus/issues
+SourceCode: https://github.com/LexusYTG/Adeus
+IssueTracker: https://github.com/LexusYTG/Adeus/issues
 
 AutoName: Adeus
 
 RepoType: git
-Repo: https://github.com/CAMBIAR/adeus.git
+Repo: https://github.com/LexusYTG/Adeus.git
 
 Builds:
   - versionName: '0.3'
     versionCode: 3
-    commit: v0.3
+    commit: v0.1.0
     subdir: app
     sudo:
       - apt-get update
